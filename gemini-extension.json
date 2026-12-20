@@ -1,0 +1,6 @@
+{
+  "name": "app-caretaker",
+  "description": "Guides non-technical builders through websites, web apps, desktop apps, and mobile apps with ac-* skills, living AI guardrails, and an optional toggleable Pi helper.",
+  "version": "1.1.0",
+  "contextFileName": "GEMINI.md"
+}

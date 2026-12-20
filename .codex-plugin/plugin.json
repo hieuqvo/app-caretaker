@@ -1,0 +1,39 @@
+{
+  "name": "app-caretaker",
+  "version": "1.1.0",
+  "description": "Guides non-technical builders through websites, web apps, desktop apps, and mobile apps with ac-* skills, living AI guardrails, and an optional toggleable Pi helper.",
+  "author": {
+    "name": "hieuqvo",
+    "url": "https://github.com/hieuqvo"
+  },
+  "homepage": "https://github.com/hieuqvo/app-caretaker",
+  "repository": "https://github.com/hieuqvo/app-caretaker",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "non-technical",
+    "app-builder",
+    "guardrails",
+    "architecture",
+    "workflows"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "App Caretaker",
+    "shortDescription": "Build and grow apps safely",
+    "longDescription": "Plain-English interviews, category best practices (website, web app, desktop app, mobile app), living AI guardrails (APP_PLAN, ARCHITECTURE, DECISIONS, AGENTS), safe feature additions, and an optional toggleable Pi helper.",
+    "developerName": "hieuqvo",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "I want to build a new website, web app, desktop app, or mobile app.",
+      "Add a new feature safely without breaking what already works."
+    ],
+    "websiteURL": "https://github.com/hieuqvo/app-caretaker",
+    "supportURL": "https://github.com/hieuqvo/app-caretaker/issues"
+  }
+}

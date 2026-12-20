@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
+pi-helper/node_modules/
+pi-helper/config.local.json
+pi-helper/.env
+pi-helper/package-lock.json

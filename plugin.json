@@ -1,0 +1,13 @@
+{
+  "name": "app-caretaker",
+  "displayName": "App Caretaker",
+  "version": "1.1.0",
+  "description": "Helps non-technical builders plan, structure, and safely grow websites, web apps, desktop apps, and mobile apps with ac-* skills, living AI guardrails, and an optional toggleable Pi helper.",
+  "homepage": "https://github.com/hieuqvo/app-caretaker",
+  "repository": "https://github.com/hieuqvo/app-caretaker",
+  "suggestedPrompts": [
+    "I want to build a new website, web app, desktop app, or mobile app",
+    "Add a new feature safely without breaking what already works",
+    "Inspect my existing app and document its structure and Do-Not-Break rules"
+  ]
+}

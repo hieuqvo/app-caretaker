@@ -1,0 +1,16 @@
+{
+  "name": "app-caretaker-pi-helper",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "status": "node ./toggle.mjs status",
+    "on": "node ./toggle.mjs on",
+    "off": "node ./toggle.mjs off"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "^1.10.0"
+  }
+}
