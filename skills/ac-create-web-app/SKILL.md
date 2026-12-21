@@ -16,12 +16,11 @@ Ask 4–5 short questions (via `ac-plan` rules):
 5. **Any payments, emails, file uploads, or external apps to connect in v1?** (Defer anything non-essential to *Backlog*.)
 
 ## 2. Recommended Boring Stack (Portable, Cloud-DB Ready, Low Lock-In)
-- **Single-repo full-stack web app:** **Next.js (App Router)** — the exact same foundation as `ac-create-website`, so a website can grow into a web app in place without rewriting pages, layouts, or URLs.
+- **Single-repo full-stack web app:** **Next.js (App Router)** + **Tailwind CSS v4** + **`shadcn/ui`** (Radix/Base UI headless primitives copy-owned in `src/components/ui/`, styled via `design-tokens.json`) — the exact same foundation as `ac-create-website`, so a website can grow into a web app in place without rewriting pages, layouts, styles, or URLs.
 - **Database (standard PostgreSQL by default — zero rewrite when moving to cloud):**
-  - Use **PostgreSQL** (`pg` + **Drizzle ORM** `pgTable` schema & versioned SQL migrations — or **Payload CMS** Postgres adapter if upgrading from a Payload site) from day one.
-  - Run locally with a tiny `docker-compose.yml` Postgres container in dev; move to **AWS Aurora PostgreSQL**, **Supabase Postgres**, Neon, or any VPS Postgres simply by changing `DATABASE_URL` and running migrations.
-  - Talk to cloud Postgres over standard SQL/Drizzle — **never** couple UI/logic to proprietary provider DB SDKs (so switching between Aurora, Supabase, and self-hosted Postgres stays a 1-env-var change).
-  - *(Only use **SQLite** if the owner explicitly wants a permanently single-user, single-machine tool that will never move to a separate DB server.)*
+  - Use **PostgreSQL** (`pg` + **Drizzle ORM** `pgTable` & versioned SQL migrations — or **Payload CMS** Postgres adapter if upgrading from Payload) from day one.
+  - Run locally via `docker-compose.yml` Postgres; move to **AWS Aurora**, **Supabase Postgres**, Neon, or VPS simply by swapping `DATABASE_URL` + running migrations (never couple UI/logic to proprietary provider DB SDKs).
+  - *(Only use **SQLite** for a permanently single-user, single-machine tool.)*
 - **Login (self-hosted in your own Postgres DB, no third-party auth lock-in):** **Better Auth** or **Auth.js** (or **Payload CMS built-in auth** if Payload is already installed), storing users and sessions directly in Postgres — never hand-roll password hashing or session crypto.
 - **Validation:** **Zod** at every form, Server Action, and API route boundary.
 - **External services (strictly opt-in & behind adapters):** standard **SMTP** for email, a small `src/data/storage` adapter for uploads (local disk in dev → S3 / R2 / Supabase Storage in cloud), and a hosted processor (e.g., Stripe) *only* if taking card payments.
@@ -50,9 +49,9 @@ If the builder already started a Next.js site via `ac-create-website`, **do not 
 ## 4. Boilerplate Setup & Build Order
 1. Run **`ac-plan`** to confirm the recap and scaffold the living docs (`APP_PLAN.md`, `ARCHITECTURE.md`, `DOMAIN_MODEL.md`, `DESIGN.md`, `DECISIONS.md`, `AGENTS.md` — or run `node <plugin-root>/scripts/init-guardrails.mjs --type web-app --name "<App Name>"`).
 2. Run **`ac-model-entities`** (entities, invariants, transitions, safe DTOs, and ports in `DOMAIN_MODEL.md` + `src/core/`) and **`ac-design-ui`** (`DESIGN.md`, user-customized `design-tokens.json`, generated `src/styles/tokens.css` imported by `src/app/globals.css`, `next/font`, and default **`shadcn/ui` + Tailwind CSS v4** primitives in `src/components/ui/` with Loading/Empty/Error states) *before* building feature screens. Sync via `node <plugin-root>/scripts/sync-design-tokens.mjs --root <dir> --target web-app` (or pass `--source` to reuse a website/companion app's `design-tokens.json`).
-3. **Initialize from the official boilerplate** (see `ac-plan/references/boilerplates.md` — skip if upgrading an existing `ac-create-website` repo in place):
-   - Scaffold: `npx create-next-app@latest <app-name> --ts --tailwind --eslint --app --src-dir --import-alias "@/*"`
-   - Install self-hosted packages: `drizzle-orm`, `pg`, `@types/pg`, `zod`, `drizzle-kit`, `vitest`, plus `better-auth` when login is required (singleton `pg.Pool` with `DATABASE_URL`, optional `DIRECT_URL` for migrations, `prepare: false` for PgBouncer, SSL support, and local `docker-compose.yml` Postgres).
-   - Wire `src/data/` (`import "server-only"`, Drizzle schema + DAL + DTO mappers + storage adapter), `src/core/use-cases/` (business & ownership rules), thin `src/app/` handlers, `/api/health`, and `.env.example`. Verify `npm run build` passes before Milestone 1.
+3. **Initialize from the official boilerplate + default UI library** (see `ac-plan/references/boilerplates.md` — skip if upgrading an existing `ac-create-website` repo):
+   - Scaffold + UI libs: `npx create-next-app@latest <app-name> --ts --tailwind --eslint --app --src-dir --import-alias "@/*"` then `npx shadcn@latest init -d` + `npx shadcn@latest add button input card badge dialog tabs select dropdown-menu -y` and import `../styles/tokens.css` in `src/app/globals.css`.
+   - Install backend deps: `drizzle-orm`, `pg`, `@types/pg`, `zod`, `drizzle-kit`, `vitest`, plus `better-auth` when login is required (dual-URL `DATABASE_URL`/`DIRECT_URL`, SSL, `docker-compose.yml` Postgres).
+   - Wire `src/data/` (`import "server-only"`, Drizzle DAL, DTO mappers, storage adapter), `src/core/use-cases/`, thin `src/app/` handlers, `/api/health`, and `.env.example`. Verify `npm run build` passes before Milestone 1.
 4. Build Milestone 1 (one working end-to-end journey), then add each feature through **`ac-build-feature`** (optionally offloading repetitive CRUD forms or test scaffolding via `ac-pi-helper` when enabled).
 5. **Pre-launch check:** run **`ac-architecture-check`** (`scripts/check-boundaries.mjs --type web-app`), verify server-side auth & ownership tests, confirm `.env` is gitignored, run migrations cleanly, and verify `npm run build` + `npx vitest run`.

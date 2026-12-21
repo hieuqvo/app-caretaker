@@ -19,7 +19,7 @@ const STYLE_LOCK_CONTRACT =
 
 const STACK_PRESETS = {
   website: {
-    interface: "Next.js (App Router) + optional embedded Payload CMS",
+    interface: "Next.js (App Router) + Tailwind CSS v4 + shadcn/ui + optional embedded Payload CMS",
     logicData: "Pure content entities in `src/core/` + static MDX or Payload CMS (SQLite/Postgres)",
     tokenFile: "src/styles/tokens.css",
     designNotes: "shadcn/ui (Radix/Base UI) + Tailwind CSS v4 @theme + CSS variables (imported by `src/app/globals.css`), next/font, WCAG 2.2 AA contrast",
@@ -39,7 +39,7 @@ const STACK_PRESETS = {
     ],
   },
   "web-app": {
-    interface: "Next.js (App Router) — upgrades smoothly from `ac-create-website`",
+    interface: "Next.js (App Router) + Tailwind CSS v4 + shadcn/ui — upgrades smoothly from `ac-create-website`",
     logicData: "Pure domain (`src/core/`) + Portable PostgreSQL (`pg` + Drizzle ORM, local Docker -> AWS Aurora / Supabase) + Better Auth",
     tokenFile: "src/styles/tokens.css",
     designNotes: "shadcn/ui (Radix/Base UI) + Tailwind CSS v4 @theme + CSS variables (imported by `src/app/globals.css`), next/font, Loading/Empty/Error states",
@@ -60,7 +60,7 @@ const STACK_PRESETS = {
     ],
   },
   "desktop-app": {
-    interface: "Tauri v2 (React/TypeScript frontend + lightweight Rust backend)",
+    interface: "Tauri v2 (React/TypeScript + Tailwind CSS v4 + shadcn/ui frontend + lightweight Rust backend)",
     logicData: "Rust domain structs (`src-tauri/src/domain/`) + SQLite in OS `app_data_dir()`",
     tokenFile: "src/styles/tokens.css",
     designNotes: "shadcn/ui (Radix/Base UI) + Tailwind CSS v4 @theme + CSS variables, bundled local fonts (offline-safe), keyboard focus & OS theme sync",
@@ -81,7 +81,7 @@ const STACK_PRESETS = {
     ],
   },
   "mobile-app": {
-    interface: "React Native with Expo + Expo Router (iOS & Android)",
+    interface: "React Native with Expo + Expo Router + typed tokens (`src/theme/tokens.ts`) + optional React Native Reusables",
     logicData: "Pure domain (`src/core/`) + local-first `expo-sqlite` (WAL mode + migrations) + `expo-secure-store` for tokens",
     tokenFile: "src/theme/tokens.ts",
     designNotes: "Typed semantic tokens + useColorScheme() light/dark, expo-font, >= 44pt tap targets, SafeAreaView",

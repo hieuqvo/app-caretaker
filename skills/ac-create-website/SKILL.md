@@ -16,7 +16,7 @@ Ask 4–5 short questions (via `ac-plan` rules):
 5. **Custom domain & budget?** (free static hosting is usually enough to start)
 
 ## 2. Recommended Boring Stack
-- **Default for websites:** **Next.js (App Router)** — built-in image/font optimization, metadata & sitemap APIs, reusable layouts, and a smooth path if the site grows into a web app later.
+- **Default for websites:** **Next.js (App Router)** + **Tailwind CSS v4** + **`shadcn/ui`** (Radix/Base UI headless primitives copy-owned in `src/components/ui/`, themed via `design-tokens.json`) — built-in image/font optimization, metadata & sitemap APIs, accessible UI components out of the box, and a smooth path if the site grows into a web app later.
 - **Optional visual CMS (when editors want an admin panel for pages, blog posts, or media):** **Payload CMS** embedded in the same Next.js project (backed by Postgres or SQLite) — one repo, typed content collections, no separate CMS server to host.
 - **Tiny single-page flyer (only if no build step is wanted):** plain HTML/CSS/JS.
 - **Hosting:** **Vercel**, **Node/Docker VPS**, or **Cloudflare / Netlify** (pair with SQLite or standard Postgres if Payload CMS is enabled; the same Next.js repo upgrades directly into `ac-create-web-app` later without a rewrite).
@@ -32,9 +32,9 @@ Ask 4–5 short questions (via `ac-plan` rules):
 ## 4. Boilerplate Setup & Build Order
 1. Run **`ac-plan`** to confirm the recap and scaffold the living docs (`APP_PLAN.md`, `ARCHITECTURE.md`, `DOMAIN_MODEL.md`, `DESIGN.md`, `DECISIONS.md`, `AGENTS.md` — or run `node <plugin-root>/scripts/init-guardrails.mjs --type website --name "<App Name>"`).
 2. Run **`ac-model-entities`** (content entities, safe DTOs, Payload access rules in `DOMAIN_MODEL.md`) and **`ac-design-ui`** (`DESIGN.md`, user-customized `design-tokens.json`, generated `src/styles/tokens.css` imported by `src/app/globals.css`, `next/font`, and default **`shadcn/ui` + Tailwind CSS v4** primitives in `src/components/ui/`) *before* building feature pages. Sync via `node <plugin-root>/scripts/sync-design-tokens.mjs --root <dir> --target website` (or pass `--source` to match an existing companion app).
-3. **Initialize from the official boilerplate** (see `ac-plan/references/boilerplates.md` — never hand-roll Next.js config from scratch):
-   - Standard website: `npx create-next-app@latest <app-name> --ts --tailwind --eslint --app --src-dir --import-alias "@/*"`
-   - With Payload CMS: `npx create-payload-app@latest <app-name> --template website` (choose SQLite or Postgres)
+3. **Initialize from the official boilerplate + default UI library** (see `ac-plan/references/boilerplates.md` — never hand-roll Next.js config from scratch):
+   - Standard website: `npx create-next-app@latest <app-name> --ts --tailwind --eslint --app --src-dir --import-alias "@/*"` then `npx shadcn@latest init -d` + `npx shadcn@latest add button input card badge dialog tabs -y` and import `../styles/tokens.css` in `src/app/globals.css`.
+   - With Payload CMS: `npx create-payload-app@latest <app-name> --template website` (choose SQLite or Postgres; wire `tokens.css` into Tailwind + `shadcn/ui` primitives).
    - Keep `src/core/` pure (content entities & Zod form validation), `src/data/` server-only (`import "server-only"`; Payload Local API with `overrideAccess: false` when passing `user`), and `src/components/` presentational. Verify `npm run build` passes before adding features.
 4. Build the **home page + navigation + footer** as Milestone 1, then add each remaining page/section with **`ac-build-feature`** (and optionally `ac-pi-helper` if enabled for repeating sections or copy edits).
 5. **Pre-launch check:** run **`ac-architecture-check`** (`scripts/check-boundaries.mjs --type website`), check mobile view, broken links, form validation, metadata/OG tags, keyboard/contrast accessibility, and `npm run build`.
