@@ -472,14 +472,32 @@ async function main() {
       assert.ok(badWeb.findings.some((f) => f.rule === "ui-raw-palette-color" && f.severity === "WARN"));
       assert.ok(badWeb.findings.some((f) => f.rule === "ui-hardcoded-font" && f.severity === "WARN"));
 
-      // Desktop Tauri overly broad capability
+      // Desktop Tauri overly broad capability, disabled CSP, impure Rust domain, and raw UI invoke
       fs.mkdirSync(path.join(tmpDesk, "src-tauri/capabilities"), { recursive: true });
+      fs.mkdirSync(path.join(tmpDesk, "src-tauri/src/domain"), { recursive: true });
+      fs.mkdirSync(path.join(tmpDesk, "src/components"), { recursive: true });
       fs.writeFileSync(
         path.join(tmpDesk, "src-tauri/capabilities/default.json"),
         JSON.stringify({ identifier: "default", windows: ["main"], permissions: ["core:default", "shell:allow-execute"] }),
       );
+      fs.writeFileSync(
+        path.join(tmpDesk, "src-tauri/tauri.conf.json"),
+        JSON.stringify({ app: { security: { csp: null } } }),
+      );
+      fs.writeFileSync(
+        path.join(tmpDesk, "src-tauri/src/domain/bad.rs"),
+        "use std::fs;\nuse std::collections::HashMap;\npub fn f() { let _ = fs::read(\"x\"); let _: HashMap<String, i64> = HashMap::new(); }\n",
+      );
+      fs.writeFileSync(
+        path.join(tmpDesk, "src/components/BadIpc.tsx"),
+        'import { invoke } from "@tauri-apps/api/core";\nexport function BadIpc() { return null; }\n',
+      );
       const badDesk = runBoundaryCheck({ rootDir: tmpDesk, appType: "desktop-app" });
       assert.ok(badDesk.findings.some((f) => f.rule === "tauri-broad-capability" && f.severity === "ERROR"));
+      assert.ok(badDesk.findings.some((f) => f.rule === "tauri-csp-disabled" && f.severity === "ERROR"));
+      assert.ok(badDesk.findings.some((f) => f.rule === "rust-domain-impure" && f.severity === "ERROR"));
+      assert.ok(badDesk.findings.some((f) => f.rule === "rust-domain-hashmap" && f.severity === "WARN"));
+      assert.ok(badDesk.findings.some((f) => f.rule === "desktop-raw-invoke" && f.severity === "WARN"));
 
       // Mobile AsyncStorage secret leak
       fs.mkdirSync(path.join(tmpMob, "src/data"), { recursive: true });
@@ -548,6 +566,8 @@ async function main() {
           "SharedBrand",
           "--style",
           "clean-editorial",
+          "--primary",
+          "#6d28d9",
         ],
         { encoding: "utf8" },
       );
@@ -578,8 +598,19 @@ async function main() {
       const deskCss = fs.readFileSync(path.join(deskDir, "src/styles/tokens.css"), "utf8");
       const mobTs = fs.readFileSync(path.join(mobDir, "src/theme/tokens.ts"), "utf8");
       assert.equal(siteCss, deskCss, "Website and desktop CSS tokens must be byte-for-byte identical");
-      assert.ok(siteCss.includes("#1b5e4a"), "Website CSS missing clean-editorial primary color");
-      assert.ok(mobTs.includes("#1b5e4a"), "Mobile TS tokens missing clean-editorial primary color");
+      assert.ok(siteCss.includes("#6d28d9"), "Website CSS missing custom user primary color");
+      assert.ok(mobTs.includes("#6d28d9"), "Mobile TS tokens missing custom user primary color");
+      for (const shadcnVar of [
+        "--card: var(--surface);",
+        "--popover: var(--surface);",
+        "--destructive: var(--danger);",
+        "--ring: var(--primary);",
+        "--color-card: var(--card);",
+        "--color-destructive: var(--destructive);",
+        "--color-ring: var(--ring);",
+      ]) {
+        assert.ok(siteCss.includes(shadcnVar), `Missing shadcn/ui token alias: ${shadcnVar}`);
+      }
       assert.ok(fs.existsSync(path.join(monoDir, "src/styles/tokens.css")));
       assert.ok(fs.existsSync(path.join(monoDir, "src/theme/tokens.ts")));
 

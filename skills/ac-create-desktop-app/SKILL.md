@@ -33,7 +33,7 @@ Ask 4–5 short questions (via `ac-plan` rules):
 
 ## 4. Boilerplate Setup & Build Order
 1. Run **`ac-plan`** to confirm the recap and scaffold the living docs (`APP_PLAN.md`, `ARCHITECTURE.md`, `DOMAIN_MODEL.md`, `DESIGN.md`, `DECISIONS.md`, `AGENTS.md` — or run `node <plugin-root>/scripts/init-guardrails.mjs --type desktop-app --name "<App Name>"`).
-2. Run **`ac-model-entities`** (entities, SQLite schema, safe IPC DTOs, Rust `src-tauri/src/domain/`) and **`ac-design-ui`** (`DESIGN.md`, locked `design-tokens.json`, generated `src/styles/tokens.css`, bundled local fonts for offline safety, OS theme sync, and starter `src/components/ui/` primitives) *before* building feature screens. Sync via `node <plugin-root>/scripts/sync-design-tokens.mjs --root <dir> --target desktop-app` (pass `--source <path/to/design-tokens.json>` to match a web companion).
+2. Run **`ac-model-entities`** (entities, SQLite schema, safe IPC DTOs, Rust `src-tauri/src/domain/`) and **`ac-design-ui`** (`DESIGN.md`, user-customized `design-tokens.json`, generated `src/styles/tokens.css`, bundled local fonts for offline safety, OS theme sync, and default **`shadcn/ui` + Tailwind CSS v4** primitives in `src/components/ui/`) *before* building feature screens. Sync via `node <plugin-root>/scripts/sync-design-tokens.mjs --root <dir> --target desktop-app` (pass `--source <path/to/design-tokens.json>` to match a web companion).
 3. **Initialize from the official Tauri v2 boilerplate** (see `ac-plan/references/boilerplates.md`):
    - Check prerequisites first (`node -v` and `rustc --version`).
    - Scaffold: `npm create tauri-app@latest <app-name> -- --template react-ts --manager npm` then `npm install`.

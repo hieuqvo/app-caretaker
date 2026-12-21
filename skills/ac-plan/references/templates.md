@@ -126,7 +126,7 @@ Lock visual direction, semantic tokens, reusable UI primitives, and required UI 
 - **Scale:** consistent spacing (`4 / 8 / 12 / 16 / 24 / 32 / 48`) and radii (`sm / md / lg / full`)
 
 ## Reusable UI Primitives (`src/components/ui/`)
-- `Button`, `Input`, `Card`, `Badge`, `Dialog`, `EmptyState`, `ErrorState`, `Skeleton`
+- **Default UI library (web & desktop):** `shadcn/ui` (Radix/Base UI headless primitives) + Tailwind CSS v4 styled via `src/styles/tokens.css` (`Button`, `Input`, `Card`, `Badge`, `Dialog`, `Tabs`, `Select`, plus `EmptyState`, `ErrorState`, `Skeleton`). *(Mobile: native-first primitives styled via `src/theme/tokens.ts`, plus optional `@rn-primitives`.)*
 
 ## Required UI States
 - Every interactive control and async screen handles: **Default**, **Focus-visible**, **Disabled**, **Loading**, **Empty**, **Error + Retry** *(and **Offline** on mobile/desktop)*.

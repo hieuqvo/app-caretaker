@@ -26,7 +26,7 @@ Before writing app code, `app-caretaker` creates **short, plain-English living f
 - **`APP_PLAN.md`** — Product summary, core journeys, phased v1 milestones, *Out of Scope*, and live **Feature Ledger**.
 - **`ARCHITECTURE.md`** — 1-page "map of the house" (where screens, logic, data, and tests live, dependency direction) + **Do-Not-Break Contracts**.
 - **`DOMAIN_MODEL.md`** — Core entities, invariants, allowed state transitions, safe DTOs, and repository ports (defined *before* business logic).
-- **`DESIGN.md` + `design-tokens.json`** — Locked visual style, semantic color/font/spacing tokens (synced identically to web, desktop, and mobile via `sync-design-tokens.mjs`), reusable `src/components/ui/` primitives, and required UI states.
+- **`DESIGN.md` + `design-tokens.json`** — Locked, user-customized visual style (`shadcn/ui` + Tailwind CSS v4 default on web/desktop, native tokens on mobile), synced identically across surfaces via `sync-design-tokens.mjs`, with required UI states.
 - **`DECISIONS.md`** — Dated **Accepted Decisions**, **Rejected Options**, and **Landmines** (*"don't touch X without checking Y"*).
 - **`AGENTS.md`** *(+ `CLAUDE.md` / `GEMINI.md` pointers)* — Always-on rules and the feature-add checklist for every coding agent.
 

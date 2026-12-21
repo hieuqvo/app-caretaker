@@ -48,6 +48,11 @@ const TAILWIND_RAW_PALETTE_RE =
   /\b(?:bg|text|border|ring|outline|fill|stroke|from|via|to|accent|divide|decoration)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)\b/g;
 const HARDCODED_FONT_RE =
   /(?:\bfont-\[['"][^'"]+['"]\]|\bfontFamily\s*:\s*["'][^"']+["'])/g;
+const RUST_IMPURE_IMPORT_RE =
+  /\b(?:use\s+|)(?:std::fs\b|std::net\b|tauri::|rusqlite::|sqlx::|calamine::|rust_xlsxwriter::|zip::)/g;
+const RUST_HASHMAP_RE = /\bstd::collections::(?:HashMap|HashSet)\b/g;
+const TAURI_RAW_INVOKE_RE =
+  /(?:from\s+["']@tauri-apps\/api\/core["']|require\(\s*["']@tauri-apps\/api\/core["']\))/g;
 
 function walkFiles(dir, rootDir, out = []) {
   let entries;
@@ -114,6 +119,14 @@ function isLayoutFile(rel) {
 
 function isCoreFile(rel) {
   return rel.startsWith("src/core/") || rel.startsWith("src/domain/");
+}
+
+function isRustDomainFile(rel) {
+  return rel.startsWith("src-tauri/src/domain/") && rel.endsWith(".rs");
+}
+
+function isDesktopIpcWrapper(rel) {
+  return /^src\/lib\/ipc\.[jt]sx?$/i.test(rel);
 }
 
 function isDataFile(rel) {
@@ -331,6 +344,41 @@ export function runBoundaryCheck({ rootDir, appType, maxLines = 500 }) {
       }
     }
 
+    // Pure Rust domain boundary check (desktop-app: src-tauri/src/domain/)
+    if (isRustDomainFile(file.rel)) {
+      RUST_IMPURE_IMPORT_RE.lastIndex = 0;
+      while ((m = RUST_IMPURE_IMPORT_RE.exec(text)) !== null) {
+        findings.push({
+          severity: "ERROR",
+          rule: "rust-domain-impure",
+          file: `${file.rel}:${lineNumberAt(text, m.index)}`,
+          message: `Pure Rust domain file references I/O or framework module '${m[0].trim()}'. Move filesystem/DB/Tauri logic to src-tauri/src/storage/ or commands/.`,
+        });
+      }
+      RUST_HASHMAP_RE.lastIndex = 0;
+      if ((m = RUST_HASHMAP_RE.exec(text)) !== null) {
+        findings.push({
+          severity: "WARN",
+          rule: "rust-domain-hashmap",
+          file: `${file.rel}:${lineNumberAt(text, m.index)}`,
+          message: `Rust domain file uses non-deterministic '${m[0]}'. Prefer IndexMap or BTreeMap for deterministic ordering.`,
+        });
+      }
+    }
+
+    // Desktop UI raw Tauri invoke() check (must route through src/lib/ipc.ts)
+    if (resolvedType === "desktop-app" && file.rel.startsWith("src/") && !isDesktopIpcWrapper(file.rel)) {
+      TAURI_RAW_INVOKE_RE.lastIndex = 0;
+      if ((m = TAURI_RAW_INVOKE_RE.exec(text)) !== null) {
+        findings.push({
+          severity: "WARN",
+          rule: "desktop-raw-invoke",
+          file: `${file.rel}:${lineNumberAt(text, m.index)}`,
+          message: "UI file imports @tauri-apps/api/core directly. Route all Tauri invoke() calls through src/lib/ipc.ts.",
+        });
+      }
+    }
+
     // Platform: web-app / website checks
     if (resolvedType === "web-app" || resolvedType === "website") {
       if (isDataFile(file.rel) && (file.ext === ".ts" || file.ext === ".tsx" || file.ext === ".js")) {
@@ -397,6 +445,29 @@ export function runBoundaryCheck({ rootDir, appType, maxLines = 500 }) {
   }
 
   if (resolvedType === "desktop-app") {
+    const tauriConf = path.join(resolvedRoot, "src-tauri", "tauri.conf.json");
+    if (fs.existsSync(tauriConf)) {
+      try {
+        const conf = JSON.parse(fs.readFileSync(tauriConf, "utf8").replace(/^\uFEFF/, ""));
+        const csp = conf?.app?.security?.csp;
+        if (csp === null || csp === undefined || (typeof csp === "string" && !csp.trim())) {
+          findings.push({
+            severity: "ERROR",
+            rule: "tauri-csp-disabled",
+            file: "src-tauri/tauri.conf.json",
+            message: 'Tauri CSP is disabled ("csp": null). Set an explicit strict Content Security Policy in app.security.csp.',
+          });
+        }
+      } catch (err) {
+        findings.push({
+          severity: "ERROR",
+          rule: "tauri-invalid-config",
+          file: "src-tauri/tauri.conf.json",
+          message: `Invalid JSON in tauri.conf.json: ${err instanceof Error ? err.message : String(err)}`,
+        });
+      }
+    }
+
     const capDir = path.join(resolvedRoot, "src-tauri", "capabilities");
     if (fs.existsSync(capDir)) {
       for (const entry of fs.readdirSync(capDir)) {

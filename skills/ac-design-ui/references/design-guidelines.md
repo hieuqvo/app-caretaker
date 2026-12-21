@@ -51,6 +51,13 @@ Instead of hand-copying hex codes between apps, lock **one** `design-tokens.json
 | `warm-craft` | Tactile, friendly, grounded | `#c2410c` (terracotta on sand) | `12px` | Consumer apps, creative studios |
 | `crisp-minimal` | Sharp, focused, high-contrast | `#1d4ed8` (cobalt on monochrome) | `4px` | Developer tools, dense workspaces |
 
+### Default UI Component Layer (`shadcn/ui` + Tailwind CSS v4)
+- **Website, Web App (Next.js) & Desktop App (Tauri + React):** Default to **`shadcn/ui`** (built on Radix UI / Base UI headless primitives) + **Tailwind CSS v4**, copy-owned in `src/components/ui/`.
+  - `scripts/sync-design-tokens.mjs` automatically emits all standard shadcn CSS variables (`--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`, `--destructive`, `--destructive-foreground`, `--border`, `--input`, `--ring`, `--radius`) mapped directly from `design-tokens.json` in both `:root` and `.dark`.
+  - When a user requests custom brand colors, fonts, or corner roundness, edit `design-tokens.json` (checking WCAG AA contrast) and re-run `sync-design-tokens.mjs` — every `shadcn/ui` component updates automatically without editing component code.
+  - Install only the interactive components needed: `npx shadcn@latest add button input card badge dialog tabs select dropdown-menu`. Never hand-roll complex focus-trapped overlays or keyboard-navigable tabs/menus.
+- **Mobile App (React Native + Expo):** Keep native-first primitives in `src/components/ui/` styled from generated `src/theme/tokens.ts`; optionally add **React Native Reusables** (`@rn-primitives`) if complex dialogs/menus/selects are needed.
+
 ### How Each Surface Imports the Generated File
 - **Website & Web App (Next.js App Router):** keep app CSS in `src/app/globals.css` and import the generated file right after Tailwind:
   ```css

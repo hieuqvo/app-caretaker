@@ -40,7 +40,7 @@ Check manually for leaks static tools can miss:
 ## 3. Platform-Specific Boundary Checklist
 - **Website (Next.js + Payload):** Server Components by default (`"use client"` only on interactive leaves); no barrel-file bloat; Payload Local API calls passing `user` MUST set `overrideAccess: false`; no secrets in `NEXT_PUBLIC_*`.
 - **Web App (Next.js + Postgres + Better Auth):** centralized `server-only` DAL; auth & ownership verified in every Server Action / Route Handler (never Middleware alone); dual-URL pooler hygiene (`DATABASE_URL` + `DIRECT_URL`, `prepare: false` for PgBouncer, `sslmode=require`).
-- **Desktop App (Tauri v2):** deny-by-default capabilities in `src-tauri/capabilities/`; SQLite accessed via typed Rust `#[tauri::command]` handlers using `app_data_dir()` (never broad `fs:write-all` / `shell:allow-execute`).
+- **Desktop App (Tauri v2):** deny-by-default capabilities in `src-tauri/capabilities/` and explicit strict CSP in `src-tauri/tauri.conf.json` (never `"csp": null`); pure `src-tauri/src/domain/` with zero `std::fs`/`tauri`/`rusqlite` imports or `HashMap` output nondeterminism; single `src/lib/ipc.ts` wrapper (no scattered `invoke()` in UI components); SQLite in `app_data_dir()` with `busy_timeout` + `spawn_blocking`.
 - **Mobile App (React Native / Expo):** tokens strictly in `expo-secure-store` (never `AsyncStorage`); SQLite via `SQLiteProvider` + WAL mode + parameterized queries + outbox idempotency keys; virtualized lists (`FlashList`) without inline style objects.
 
 ## 4. Report in Plain English

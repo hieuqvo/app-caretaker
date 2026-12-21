@@ -42,3 +42,21 @@ src-tauri/capabilities/     # Least-privilege Tauri v2 capability JSON files
 - **Clear error recovery:** return structured, plain-English error messages across IPC (never panic/unwrap on user input or missing files); show friendly dialogs with actionable retry/export options.
 - **Clean lifecycle:** close DB pools, file watchers, and background timers cleanly on window/app exit; rotate local logs without recording secrets.
 - **Distribution readiness:** verify fresh-install startup with an empty `app_data_dir`, test save → quit → reopen persistence, configure app identifier/icons/version in `tauri.conf.json`, and document code-signing & updater choices in `DECISIONS.md` before public release.
+
+---
+
+## 5. Data-Processing, Determinism & Safety Checklist (Dogfood Learnings)
+When building offline accounting, financial, ETL, or document-processing desktop apps:
+- **Golden-snapshot gate first:** when an accepted reference implementation or legacy output exists, freeze golden input/output fixtures *first* and add a cell-for-cell integration test (`src-tauri/tests/`) before implementing business logic.
+- **Deterministic math, ordering & Unicode:**
+  - Use decimal arithmetic (`rust_decimal` with explicit `MidpointNearestEven` / banker's rounding) — **never** `f64` for money.
+  - Preserve deterministic ordering with `IndexMap` / `BTreeMap` / sorted paths — **never** iterate `std::collections::HashMap` into outputs or tie-breakers.
+  - Normalize Unicode text and filenames to **NFC** (`unicode-normalization`) so macOS NFD paths/strings match Windows NFC catalogs identically.
+  - Validate string byte boundaries (`is_char_boundary` / ASCII digit checks) before slicing dates or multi-byte UTF-8 text.
+- **Fail-closed Exception Book & defensive inputs:** never silently coerce malformed numbers to `0` or drop unclassifiable rows — route them to a human-review Exception Book; degrade gracefully with a diagnostic `Warning` when optional spreadsheets are missing.
+- **Hardened local I/O:**
+  - Bound archive extraction **before** decompressing into RAM (`file.take(remaining + 1)`, plus recursion depth & entry count caps).
+  - Skip symlinks/NTFS junctions (`entry.file_type()?.is_symlink()`) and cap directory depth when scanning user folders.
+  - Perform atomic overwrites with `tempfile::NamedTempFile::new_in(parent)` + `.persist(dest)` — never call `fs::remove_file(dest)` before `fs::rename`.
+  - Configure SQLite with `PRAGMA busy_timeout = 5000;` alongside WAL mode, and run SQLite/heavy I/O off the IPC thread via `tauri::async_runtime::spawn_blocking`.
+- **React + Tauri IPC hygiene:** guard async `listen()` subscriptions with a `cancelled` flag to prevent React StrictMode duplicate listeners; compute KPI/financial totals in Rust domain DTOs rather than JS `.reduce()` in React components; keep Vitest DOM matchers typed via `@testing-library/jest-dom/vitest`.

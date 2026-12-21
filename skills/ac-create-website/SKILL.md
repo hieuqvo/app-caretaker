@@ -31,7 +31,7 @@ Ask 4–5 short questions (via `ac-plan` rules):
 
 ## 4. Boilerplate Setup & Build Order
 1. Run **`ac-plan`** to confirm the recap and scaffold the living docs (`APP_PLAN.md`, `ARCHITECTURE.md`, `DOMAIN_MODEL.md`, `DESIGN.md`, `DECISIONS.md`, `AGENTS.md` — or run `node <plugin-root>/scripts/init-guardrails.mjs --type website --name "<App Name>"`).
-2. Run **`ac-model-entities`** (content entities, safe DTOs, Payload access rules in `DOMAIN_MODEL.md`) and **`ac-design-ui`** (`DESIGN.md`, locked `design-tokens.json`, generated `src/styles/tokens.css` imported by `src/app/globals.css`, `next/font`, and starter `src/components/ui/` primitives) *before* building feature pages. Sync via `node <plugin-root>/scripts/sync-design-tokens.mjs --root <dir> --target website` (or pass `--source` to match an existing companion app).
+2. Run **`ac-model-entities`** (content entities, safe DTOs, Payload access rules in `DOMAIN_MODEL.md`) and **`ac-design-ui`** (`DESIGN.md`, user-customized `design-tokens.json`, generated `src/styles/tokens.css` imported by `src/app/globals.css`, `next/font`, and default **`shadcn/ui` + Tailwind CSS v4** primitives in `src/components/ui/`) *before* building feature pages. Sync via `node <plugin-root>/scripts/sync-design-tokens.mjs --root <dir> --target website` (or pass `--source` to match an existing companion app).
 3. **Initialize from the official boilerplate** (see `ac-plan/references/boilerplates.md` — never hand-roll Next.js config from scratch):
    - Standard website: `npx create-next-app@latest <app-name> --ts --tailwind --eslint --app --src-dir --import-alias "@/*"`
    - With Payload CMS: `npx create-payload-app@latest <app-name> --template website` (choose SQLite or Postgres)

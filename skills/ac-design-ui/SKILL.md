@@ -20,32 +20,32 @@ Ask **4–5 short questions** (no design jargon without a 1-line explanation):
 
 End with a brief **5-line visual recap** (vibe, palette roles, fonts, nav layout, first primitives). **Halt for approval** before writing `DESIGN.md` or styling code.
 
-## Step 2: Lock `DESIGN.md` + `design-tokens.json`
+## Step 2: Lock `DESIGN.md` + `design-tokens.json` (Customized to User Preferences)
 Create or update `DESIGN.md` and **`design-tokens.json`** (the single machine-readable source of truth) at the project root using `ac-plan/references/templates.md` or:
 
 ```bash
 node <plugin-root>/scripts/init-guardrails.mjs \
-  --target <dir> --type <website|web-app|desktop-app|mobile-app> --name "<App Name>" --style <preset>
+  --target <dir> --type <website|web-app|desktop-app|mobile-app> --name "<App Name>" --style <preset> [--primary "#hex"]
 ```
 
-Pick one of 4 curated starter presets (`calm-workspace`, `clean-editorial`, `warm-craft`, `crisp-minimal`) — or merge custom tokens / a **Stitch Design** export into `design-tokens.json`. Record the locked style in `DECISIONS.md` and `ARCHITECTURE.md` **Do-Not-Break Contracts**.
+Start from the closest curated preset (`calm-workspace`, `clean-editorial`, `warm-craft`, `crisp-minimal`) — then **customize colors, typography, spacing, and corner radii in `design-tokens.json` to match what the user asked for** (or merge tokens from a **Stitch Design** export), checking WCAG AA contrast (`>= 4.5:1` text, `>= 3:1` UI). Record the locked style in `DECISIONS.md` and `ARCHITECTURE.md` **Do-Not-Break Contracts**.
 
-## Step 3: Build the 3-Layer Integration (Single Source → Generated Tokens → Primitives)
+## Step 3: Build the 3-Layer Integration (`design-tokens.json` → Tokens → `shadcn/ui` + Tailwind)
 
 1. **Layer 1 — `DESIGN.md` + `design-tokens.json` (The Locked Contract):** documents mood, color roles (`background`, `surface`, `foreground`, `muted`, `primary`, `primaryForeground`, `accent`, `accentForeground`, `danger`, `success`, `warning`, `border`), typography, spacing, and radii.
 2. **Layer 2 — Generated Platform Token File (Never Hand-Edit):**
-   Generate platform tokens deterministically from `design-tokens.json`:
+   Generate Tailwind CSS v4 + **shadcn/ui** compatible tokens deterministically from `design-tokens.json`:
    ```bash
    node <plugin-root>/scripts/sync-design-tokens.mjs --root <dir> --target <website|web-app|desktop-app|mobile-app|all>
    ```
-   - **Website & Web App (Next.js):** writes `src/styles/tokens.css` (imported right after `@import "tailwindcss";` in `src/app/globals.css`) + `next/font` in `layout.tsx`.
+   - **Website & Web App (Next.js):** writes `src/styles/tokens.css` (imported right after `@import "tailwindcss";` in `src/app/globals.css`) with both semantic variables and shadcn aliases (`--card`, `--popover`, `--secondary`, `--muted-foreground`, `--destructive`, `--input`, `--ring`, `--radius`) + `next/font` in `layout.tsx`.
    - **Desktop App (Tauri v2):** writes the exact same `src/styles/tokens.css` + **bundled local fonts** (offline-safe) + OS theme sync.
    - **Mobile App (React Native + Expo):** writes typed `src/theme/tokens.ts` (`lightColors`, `darkColors`, `typography`, `spacing`, `radii`, `touchTargetMin`) + `useColorScheme()` + `expo-font`.
-   - **Cross-app consistency:** for companion apps (e.g., Website + Web App + Desktop + Mobile), pass `--source <path/to/shared/design-tokens.json>` so every surface renders the **exact same** style. To change a style later, edit *only* `design-tokens.json` and re-sync all surfaces.
-3. **Layer 3 — Reusable UI Primitives (`src/components/ui/`):**
-   Build a small owned starter kit first—feature screens compose these instead of styling raw tags:
-   - `Button`, `Input`, `Card`, `Badge`, `Dialog`/`Modal`, `EmptyState`, `ErrorState`, `Skeleton`.
-   - Use **only** semantic classes (`bg-primary`, `text-foreground`, `colors.primary`) — forbid raw hex codes, raw Tailwind palette shades (`bg-blue-500`), and hardcoded font families.
+   - **Cross-app consistency:** for companion apps (Website + Web App + Desktop + Mobile), pass `--source <path/to/shared/design-tokens.json>` so every surface renders the **exact same** style. To adjust styles later, edit *only* `design-tokens.json` and re-sync all surfaces.
+3. **Layer 3 — Default UI Library & Reusable Primitives (`src/components/ui/`):**
+   - **Website, Web App, & Desktop (Default):** **`shadcn/ui`** (Radix/Base UI headless primitives) + **Tailwind CSS v4**, copy-owned in `src/components/ui/`. Initialize once (`npx shadcn@latest init`) and add only what you need (`npx shadcn@latest add button input card badge dialog tabs select`), plus thin `EmptyState`, `ErrorState`, and `Skeleton` helpers — never hand-roll accessible dialogs, dropdowns, selects, or keyboard-navigable tabs from scratch. Every shadcn component inherits the user's customized `design-tokens.json` automatically via `src/styles/tokens.css`.
+   - **Mobile (React Native + Expo):** lightweight native-first primitives in `src/components/ui/` reading `src/theme/tokens.ts` (optionally add **React Native Reusables** `@rn-primitives` for complex dialogs/selects).
+   - Feature screens use **only** semantic classes (`bg-primary`, `bg-card`, `text-foreground`, `text-muted-foreground`, `colors.primary`) — forbid raw hex codes, raw Tailwind palette shades (`bg-blue-500`), and hardcoded font families.
 
 ## Step 4: Quick Visual, Sync & Accessibility Check
 - Optionally keep a dev-only `/styleguide` route (or preview screen) displaying every primitive and state together.

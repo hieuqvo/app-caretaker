@@ -10,6 +10,12 @@ Always initialize new projects with these official, well-maintained starters (ne
 ```bash
 npx create-next-app@latest <app-name> --ts --tailwind --eslint --app --src-dir --import-alias "@/*"
 ```
+- **Add UI primitives (`shadcn/ui` + Tailwind v4 default):**
+  ```bash
+  npx shadcn@latest init
+  npx shadcn@latest add button input card badge dialog tabs
+  ```
+  Import `../styles/tokens.css` (generated from `design-tokens.json` via `sync-design-tokens.mjs`) inside `src/app/globals.css` right after `@import "tailwindcss";` so every shadcn component automatically inherits the user's customized colors, fonts, and radii.
 - **Verify:** `npm run build`
 - **Add folders:** `src/components/`, `src/content/` (static copy/MDX), `tests/`
 
@@ -41,6 +47,7 @@ npm install -D drizzle-kit @types/pg vitest
 npm install better-auth
 ```
 - **Local dev DB (`docker-compose.yml`):** spin up standard `postgres:16-alpine` on `localhost:5432` so local schemas and migrations match AWS Aurora / Supabase Postgres 1:1. *(Only substitute `better-sqlite3` if the app is permanently single-machine local-only.)*
+- **Add UI primitives (`shadcn/ui` + Tailwind v4 default):** run `npx shadcn@latest init` + `npx shadcn@latest add button input card badge dialog tabs select`, and import `../styles/tokens.css` inside `src/app/globals.css` so shadcn components automatically inherit `design-tokens.json`.
 - **Add folders & files:** `src/core/` (business & permission rules), `src/data/db.ts` (singleton `pg.Pool` with SSL support), `src/data/schema.ts`, `src/data/storage.ts` (local dev → S3/R2 adapter), `src/app/api/health/route.ts`, `tests/`.
 - **Commit `.env.example`:**
   ```dotenv
@@ -65,21 +72,22 @@ Do **not** run a new scaffold. Keep `src/app/` and `src/components/` intact, ins
 ## 3. Desktop App (`ac-create-desktop-app`)
 
 ### Official Tauri v2 + React + TypeScript (Default)
-Check prerequisites first (`node -v` and `rustc --version`). If Rust is missing, explain in plain English how to install `rustup` before scaffolding.
+Check prerequisites first (`node -v` and `rustc --version`). If Rust is missing, install `rustup` (`winget install -e --id Rustlang.Rustup` or `https://win.rustup.rs` on Windows — note `%USERPROFILE%\.cargo\bin` must be on `PATH`).
 ```bash
-npm create tauri-app@latest <app-name> -- --template react-ts --manager npm
+npx --yes create-tauri-app@latest <app-name> --template react-ts --manager npm --identifier com.example.<app-name> --yes
 cd <app-name>
 npm install
 ```
-Add official Tauri v2 plugins only when needed:
+Immediately replace the boilerplate's `"csp": null` in `src-tauri/tauri.conf.json` with an explicit strict CSP. Add official Tauri v2 plugins only when needed:
 ```bash
-# Local SQLite persistence in OS app-data folder
+# Local SQLite persistence in OS app-data folder (or bundled rusqlite in Rust)
 npm run tauri add sql
 
-# Optional: native open/save file dialogs (pair with least-privilege capabilities)
+# Optional: native open/save file dialogs (pair with least-privilege capabilities, e.g. dialog:allow-open)
 npm run tauri add dialog
 ```
-- **Verify:** `npm run build` and `cargo check --manifest-path src-tauri/Cargo.toml` (then `npm run tauri dev` to smoke-test the window).
+- **Add UI primitives (`shadcn/ui` + Tailwind v4 default):** install Tailwind CSS v4 (`npm install tailwindcss @tailwindcss/vite`), import `src/styles/tokens.css` (generated from `design-tokens.json`), run `npx shadcn@latest init`, and add needed primitives (`npx shadcn@latest add button input card badge dialog tabs select`) into `src/components/ui/`.
+- **Verify:** `npm run build`, `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`, and `cargo test --manifest-path src-tauri/Cargo.toml` (then `npm run tauri dev` or `npm run tauri build -- --no-bundle`).
 
 ---
 

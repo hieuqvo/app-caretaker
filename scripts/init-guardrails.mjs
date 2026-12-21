@@ -4,7 +4,7 @@
  *   APP_PLAN.md, ARCHITECTURE.md, DOMAIN_MODEL.md, DESIGN.md, design-tokens.json, DECISIONS.md, AGENTS.md, CLAUDE.md, GEMINI.md
  *
  * Usage:
- *   node scripts/init-guardrails.mjs --target /path/to/app --type web-app --name "My App" [--style calm-workspace] [--sync-tokens] [--force]
+ *   node scripts/init-guardrails.mjs --target /path/to/app --type web-app --name "My App" [--style calm-workspace] [--primary "#0f766e"] [--sync-tokens] [--force]
  */
 
 import fs from "node:fs";
@@ -22,7 +22,7 @@ const STACK_PRESETS = {
     interface: "Next.js (App Router) + optional embedded Payload CMS",
     logicData: "Pure content entities in `src/core/` + static MDX or Payload CMS (SQLite/Postgres)",
     tokenFile: "src/styles/tokens.css",
-    designNotes: "Tailwind CSS v4 @theme + CSS variables (imported by `src/app/globals.css`), next/font, WCAG 2.2 AA contrast, responsive mobile-first",
+    designNotes: "shadcn/ui (Radix/Base UI) + Tailwind CSS v4 @theme + CSS variables (imported by `src/app/globals.css`), next/font, WCAG 2.2 AA contrast",
     runCmd: "npm run dev",
     checkCmd: "npm run build",
     folders: [
@@ -42,7 +42,7 @@ const STACK_PRESETS = {
     interface: "Next.js (App Router) — upgrades smoothly from `ac-create-website`",
     logicData: "Pure domain (`src/core/`) + Portable PostgreSQL (`pg` + Drizzle ORM, local Docker -> AWS Aurora / Supabase) + Better Auth",
     tokenFile: "src/styles/tokens.css",
-    designNotes: "Tailwind CSS v4 @theme + CSS variables (imported by `src/app/globals.css`), next/font, Loading/Empty/Error states on every async view",
+    designNotes: "shadcn/ui (Radix/Base UI) + Tailwind CSS v4 @theme + CSS variables (imported by `src/app/globals.css`), next/font, Loading/Empty/Error states",
     runCmd: "npm run dev",
     checkCmd: "npm run build && npx vitest run",
     folders: [
@@ -63,7 +63,7 @@ const STACK_PRESETS = {
     interface: "Tauri v2 (React/TypeScript frontend + lightweight Rust backend)",
     logicData: "Rust domain structs (`src-tauri/src/domain/`) + SQLite in OS `app_data_dir()`",
     tokenFile: "src/styles/tokens.css",
-    designNotes: "Tailwind CSS v4 @theme + CSS variables, bundled local fonts (offline-safe), keyboard focus & OS theme sync",
+    designNotes: "shadcn/ui (Radix/Base UI) + Tailwind CSS v4 @theme + CSS variables, bundled local fonts (offline-safe), keyboard focus & OS theme sync",
     runCmd: "npm run tauri dev",
     checkCmd: "npm run build && cargo check --manifest-path src-tauri/Cargo.toml",
     folders: [
@@ -72,6 +72,7 @@ const STACK_PRESETS = {
       "`src-tauri/src/storage/` — SQLite migrations, parameterized queries, and atomic file writes inside `app_data_dir()`.",
       "`src-tauri/src/commands/` — Narrow, allowlisted `#[tauri::command]` IPC handlers validating untrusted UI inputs.",
       "`src-tauri/capabilities/` — Deny-by-default least-privilege Tauri v2 capability JSON files.",
+      "`tests/` — Golden snapshot fixtures and automated verification checks.",
     ],
     contracts: [
       "User data is stored only inside OS `app_data_dir()` (never inside the app install directory).",
@@ -105,9 +106,12 @@ function todayIso() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function buildFiles(appName, appType, styleName = "calm-workspace") {
+function buildFiles(appName, appType, styleName = "calm-workspace", primaryOverride = null) {
   const preset = STACK_PRESETS[appType];
   const tokens = buildDefaultTokens(styleName);
+  if (primaryOverride) {
+    tokens.colors.light.primary = primaryOverride;
+  }
   const date = todayIso();
 
   const appPlan = `# ${appName} — App Plan
@@ -215,7 +219,7 @@ ${appType === "website" || appType === "web-app" ? "\n*Next.js:* import `../styl
 - **Scale:** spacing \`4 / 8 / 12 / 16 / 24 / 32 / 48\`, radii \`sm / md / lg / full\`
 
 ## Reusable UI Primitives (\`src/components/ui/\`)
-- \`Button\`, \`Input\`, \`Card\`, \`Badge\`, \`Dialog\`, \`EmptyState\`, \`ErrorState\`, \`Skeleton\`
+- ${appType === "mobile-app" ? "Owned native primitives (optional React Native Reusables `@rn-primitives` for dialogs/selects): `Button`, `Input`, `Card`, `Badge`, `Dialog`, `EmptyState`, `ErrorState`, `Skeleton`" : "**Default UI library:** `shadcn/ui` (Radix/Base UI headless primitives) + Tailwind CSS v4 styled via `src/styles/tokens.css` — add components into `src/components/ui/` (`Button`, `Input`, `Card`, `Badge`, `Dialog`, `Tabs`, `Select`, `EmptyState`, `ErrorState`, `Skeleton`)"}
 
 ## Required UI States
 - Every interactive control and async screen handles: **Default**, **Focus-visible**, **Disabled**, **Loading**, **Empty**, **Error + Retry** *(and **Offline** on mobile/desktop)*.
@@ -283,6 +287,7 @@ function main() {
       type: { type: "string" },
       name: { type: "string" },
       style: { type: "string", default: "calm-workspace" },
+      primary: { type: "string" },
       "sync-tokens": { type: "boolean", default: false },
       force: { type: "boolean", default: false },
     },
@@ -301,10 +306,14 @@ function main() {
       `Invalid --style '${styleName}'. Expected one of: ${Object.keys(STYLE_PRESETS).join(", ")}.`,
     );
   }
+  const primaryOverride = parsed.values.primary ? parsed.values.primary.trim() : null;
+  if (primaryOverride && !/^#[0-9a-fA-F]{6}$/.test(primaryOverride)) {
+    throw new Error(`Invalid --primary '${primaryOverride}'. Expected 6-digit hex like #0f766e.`);
+  }
   const appName = (parsed.values.name ?? path.basename(targetDir)).trim() || "My App";
 
   fs.mkdirSync(targetDir, { recursive: true });
-  const files = buildFiles(appName, appType, styleName);
+  const files = buildFiles(appName, appType, styleName, primaryOverride);
   const created = [];
   const skipped = [];
 
